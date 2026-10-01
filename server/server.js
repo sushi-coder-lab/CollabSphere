@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import connectDB from './config/db.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
+import authRoutes from './routes/authRoutes.js';
 
 // Resolve current directory
 const __filename = fileURLToPath(import.meta.url);
@@ -48,6 +49,9 @@ app.get('/api/health', (req, res) => {
     }
   });
 });
+
+// API Routes
+app.use('/api/auth', authRoutes);
 
 // Root ping
 app.get('/', (req, res) => {
