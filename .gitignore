@@ -20,6 +20,10 @@ yarn-error.log*
 uploads/*
 !uploads/.gitkeep
 
+# Local database files
+data/
+server/data/
+
 # Build outputs
 dist/
 client/dist/

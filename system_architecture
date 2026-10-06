@@ -1,0 +1,1468 @@
+# CollabSphere
+
+## System Architecture Document
+
+**Version:** 1.0
+**Project Type:** Full-Stack AI-Powered Developer Collaboration Platform
+**Architecture Style:** Layered Client-Server Architecture
+**Frontend:** React + Vite
+**Backend:** Node.js + Express.js
+**Database:** MongoDB + Mongoose
+**Authentication:** JWT + bcryptjs
+**AI:** Google Gemini API
+**File Handling:** Multer
+
+---
+
+# 1. Architecture Overview
+
+CollabSphere follows a layered full-stack architecture.
+
+```text
+                    ┌──────────────────────┐
+                    │       USER           │
+                    │   Browser / Client   │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌──────────────────────┐
+                    │    REACT FRONTEND    │
+                    │      Vite App        │
+                    └──────────┬───────────┘
+                               │
+                         HTTP / REST API
+                               │
+                               ▼
+                    ┌──────────────────────┐
+                    │   EXPRESS SERVER     │
+                    │    Node.js Backend   │
+                    └──────────┬───────────┘
+                               │
+                ┌──────────────┼──────────────┐
+                │              │              │
+                ▼              ▼              ▼
+        ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+        │    AUTH     │ │   BUSINESS  │ │    GEMINI   │
+        │ Middleware  │ │    LOGIC    │ │   SERVICE   │
+        └─────────────┘ └──────┬──────┘ └──────┬──────┘
+                               │               │
+                               ▼               ▼
+                       ┌─────────────┐  ┌─────────────┐
+                       │  MongoDB    │  │ Gemini API  │
+                       │   Atlas     │  │             │
+                       └─────────────┘  └─────────────┘
+                              
+                               │
+                               ▼
+                       ┌─────────────┐
+                       │   File      │
+                       │   Storage   │
+                       └─────────────┘
+```
+
+---
+
+# 2. Architecture Principles
+
+The application follows these principles:
+
+### Separation of Concerns
+
+Frontend, backend, database, AI, and file handling should remain separate.
+
+### Modular Architecture
+
+Each major feature should have its own:
+
+* routes
+* controller
+* model/service where required
+
+### Security First
+
+Sensitive operations must be validated on the backend.
+
+### Reusability
+
+Common frontend UI and backend logic should be reusable.
+
+### Maintainability
+
+Code should be organized so that new features can be added without rewriting the entire application.
+
+### API-First Communication
+
+The React frontend communicates with the backend through REST APIs.
+
+---
+
+# 3. High-Level System Architecture
+
+```text
+                        COLLABSPHERE
+                              │
+               ┌──────────────┴──────────────┐
+               │                             │
+               ▼                             ▼
+        CLIENT APPLICATION             BACKEND SERVER
+        React + Vite                   Node + Express
+               │                             │
+               │                             │
+               │                        ┌────┴────┐
+               │                        │         │
+               │                        ▼         ▼
+               │                    Middleware  Routes
+               │                        │         │
+               │                        ▼         ▼
+               │                    Controllers Services
+               │                        │         │
+               │                        └────┬────┘
+               │                             │
+               │                 ┌───────────┼───────────┐
+               │                 │           │           │
+               │                 ▼           ▼           ▼
+               │             MongoDB      Gemini      File
+               │             Database       API      Storage
+               │
+               └──────────── REST API ──────────────────┘
+```
+
+---
+
+# 4. Frontend Architecture
+
+The frontend is responsible for:
+
+* user interface
+* navigation
+* forms
+* client-side state
+* API communication
+* displaying backend data
+* displaying Gemini responses
+* loading/error/empty states
+
+### Frontend Layers
+
+```text
+React UI
+   ↓
+Pages
+   ↓
+Reusable Components
+   ↓
+Context / Hooks
+   ↓
+Services
+   ↓
+REST API
+```
+
+---
+
+# 5. Frontend Folder Architecture
+
+```text
+client/
+│
+├── public/
+│
+├── src/
+│   │
+│   ├── components/
+│   │   ├── Navbar/
+│   │   ├── Sidebar/
+│   │   ├── Button/
+│   │   ├── Input/
+│   │   ├── Modal/
+│   │   ├── Loader/
+│   │   ├── ErrorMessage/
+│   │   └── EmptyState/
+│   │
+│   ├── pages/
+│   │   ├── Landing/
+│   │   ├── Login/
+│   │   ├── Register/
+│   │   ├── Dashboard/
+│   │   ├── Project/
+│   │   ├── Notes/
+│   │   ├── Files/
+│   │   ├── Analytics/
+│   │   ├── Settings/
+│   │   ├── PublicProject/
+│   │   └── NotFound/
+│   │
+│   ├── services/
+│   │   ├── authService.js
+│   │   ├── projectService.js
+│   │   ├── notesService.js
+│   │   ├── fileService.js
+│   │   └── geminiService.js
+│   │
+│   ├── context/
+│   │   └── AuthContext.jsx
+│   │
+│   ├── hooks/
+│   │
+│   ├── utils/
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── package.json
+└── vite.config.js
+```
+
+---
+
+# 6. Frontend Responsibilities
+
+## Components
+
+Reusable visual elements.
+
+Examples:
+
+```text
+Button
+Input
+Modal
+Card
+Loader
+Navbar
+Sidebar
+```
+
+## Pages
+
+Complete application screens.
+
+Examples:
+
+```text
+Login
+Dashboard
+Project
+Notes
+Files
+Analytics
+```
+
+## Services
+
+Responsible for API communication.
+
+Example:
+
+```text
+authService.js
+projectService.js
+notesService.js
+fileService.js
+geminiService.js
+```
+
+## Context
+
+Global application state.
+
+Primary example:
+
+```text
+AuthContext
+```
+
+Responsible for:
+
+* current user
+* authentication state
+* login
+* logout
+* session restoration
+
+---
+
+# 7. Backend Architecture
+
+Backend follows a layered architecture:
+
+```text
+Request
+   ↓
+Route
+   ↓
+Middleware
+   ↓
+Controller
+   ↓
+Service / Business Logic
+   ↓
+Model
+   ↓
+MongoDB
+```
+
+For Gemini:
+
+```text
+Request
+   ↓
+Route
+   ↓
+Authentication
+   ↓
+Controller
+   ↓
+Gemini Service
+   ↓
+Gemini API
+   ↓
+Controller
+   ↓
+Response
+```
+
+---
+
+# 8. Backend Folder Architecture
+
+```text
+server/
+│
+├── config/
+│   └── db.js
+│
+├── controllers/
+│   ├── authController.js
+│   ├── projectController.js
+│   ├── notesController.js
+│   ├── fileController.js
+│   └── geminiController.js
+│
+├── middleware/
+│   ├── authMiddleware.js
+│   ├── errorMiddleware.js
+│   └── uploadMiddleware.js
+│
+├── models/
+│   ├── User.js
+│   ├── Project.js
+│   ├── Note.js
+│   ├── File.js
+│   └── Activity.js
+│
+├── routes/
+│   ├── authRoutes.js
+│   ├── projectRoutes.js
+│   ├── notesRoutes.js
+│   ├── fileRoutes.js
+│   └── geminiRoutes.js
+│
+├── services/
+│   └── geminiService.js
+│
+├── utils/
+│
+├── server.js
+└── package.json
+```
+
+---
+
+# 9. Backend Layer Responsibilities
+
+## Routes
+
+Define API endpoints.
+
+Example:
+
+```text
+POST /api/auth/login
+```
+
+Routes should not contain complex business logic.
+
+---
+
+## Middleware
+
+Middleware runs between the request and controller.
+
+Examples:
+
+```text
+Authentication
+Authorization
+File Upload
+Error Handling
+```
+
+---
+
+## Controllers
+
+Controllers handle:
+
+* request
+* validation
+* calling business logic
+* response
+
+Example:
+
+```text
+projectController
+```
+
+handles project-related operations.
+
+---
+
+## Services
+
+Services contain reusable business logic.
+
+Main service:
+
+```text
+geminiService.js
+```
+
+This prevents Gemini-specific logic from being mixed directly into controllers.
+
+---
+
+## Models
+
+Models define MongoDB data structures.
+
+---
+
+# 10. Database Architecture
+
+CollabSphere uses MongoDB.
+
+Mongoose is used as the ODM.
+
+Main collections:
+
+```text
+users
+projects
+notes
+files
+activities
+```
+
+---
+
+# 11. Database Relationship Diagram
+
+```text
+                 ┌─────────────┐
+                 │    USER     │
+                 └──────┬──────┘
+                        │
+               owns / joins
+                        │
+                        ▼
+                 ┌─────────────┐
+                 │   PROJECT   │
+                 └──────┬──────┘
+                        │
+              ┌─────────┼─────────┐
+              │         │         │
+              ▼         ▼         ▼
+          ┌───────┐ ┌───────┐ ┌───────────┐
+          │ NOTES │ │ FILES │ │ ACTIVITIES│
+          └───────┘ └───────┘ └───────────┘
+```
+
+---
+
+# 12. User Model
+
+```text
+User
+│
+├── _id
+├── name
+├── email
+├── password
+├── avatar
+└── createdAt
+```
+
+Password must be stored as a hash.
+
+Never store plaintext passwords.
+
+---
+
+# 13. Project Model
+
+```text
+Project
+│
+├── _id
+├── name
+├── description
+├── owner → User
+├── members → Users[]
+├── visibility
+├── createdAt
+└── updatedAt
+```
+
+Relationship:
+
+```text
+User 1 ─────── owns ─────── N Project
+```
+
+A project can have multiple members.
+
+---
+
+# 14. Note Model
+
+```text
+Note
+│
+├── _id
+├── project → Project
+├── author → User
+├── title
+├── content
+├── createdAt
+└── updatedAt
+```
+
+Relationship:
+
+```text
+Project 1 ─────── N Notes
+User 1 ────────── N Notes
+```
+
+---
+
+# 15. File Model
+
+```text
+File
+│
+├── _id
+├── project → Project
+├── uploadedBy → User
+├── originalName
+├── fileName
+├── filePath
+├── mimeType
+├── size
+└── createdAt
+```
+
+Relationship:
+
+```text
+Project 1 ─────── N Files
+User 1 ────────── N Files
+```
+
+---
+
+# 16. Activity Model
+
+```text
+Activity
+│
+├── _id
+├── project → Project
+├── user → User
+├── action
+├── metadata
+└── createdAt
+```
+
+Example actions:
+
+```text
+PROJECT_CREATED
+MEMBER_ADDED
+NOTE_CREATED
+NOTE_UPDATED
+NOTE_DELETED
+FILE_UPLOADED
+FILE_DELETED
+AI_EXPLANATION
+README_GENERATED
+```
+
+This model powers contribution analytics.
+
+---
+
+# 17. Authentication Architecture
+
+Authentication uses:
+
+```text
+bcryptjs
++
+JWT
+```
+
+### Registration Flow
+
+```text
+User
+ ↓
+Register Form
+ ↓
+POST /api/auth/register
+ ↓
+Validate Data
+ ↓
+Check Existing User
+ ↓
+Hash Password
+ ↓
+Save User
+ ↓
+Return Safe User Data
+```
+
+---
+
+# 18. Login Flow
+
+```text
+User
+ ↓
+Login Form
+ ↓
+POST /api/auth/login
+ ↓
+Find User
+ ↓
+Compare Password
+ ↓
+Generate JWT
+ ↓
+Return Token
+ ↓
+Frontend Stores Authentication State
+ ↓
+Protected Requests Include JWT
+```
+
+---
+
+# 19. Protected Request Flow
+
+```text
+React
+ ↓
+API Request
+ ↓
+Authorization Header
+ ↓
+authMiddleware
+ ↓
+Verify JWT
+ ↓
+Identify User
+ ↓
+Controller
+ ↓
+Check Permission
+ ↓
+Database
+ ↓
+Response
+```
+
+---
+
+# 20. Authorization Architecture
+
+Authentication answers:
+
+> Who are you?
+
+Authorization answers:
+
+> Are you allowed to perform this action?
+
+Example:
+
+```text
+User A
+   ↓
+Project
+   ↓
+Is User A owner/member?
+   ↓
+YES → Continue
+NO  → 403 Forbidden
+```
+
+Backend must always verify project ownership/membership.
+
+Frontend-only permission checks are not sufficient.
+
+---
+
+# 21. API Architecture
+
+Base URL:
+
+```text
+/api
+```
+
+### Authentication
+
+```text
+POST /api/auth/register
+POST /api/auth/login
+GET  /api/auth/me
+```
+
+### Projects
+
+```text
+POST   /api/projects
+GET    /api/projects
+GET    /api/projects/:id
+PUT    /api/projects/:id
+DELETE /api/projects/:id
+POST   /api/projects/:id/members
+DELETE /api/projects/:id/members/:userId
+```
+
+### Notes
+
+```text
+GET    /api/projects/:projectId/notes
+POST   /api/projects/:projectId/notes
+GET    /api/notes/:id
+PUT    /api/notes/:id
+DELETE /api/notes/:id
+```
+
+### Files
+
+```text
+POST   /api/projects/:projectId/files
+GET    /api/projects/:projectId/files
+GET    /api/files/:id
+DELETE /api/files/:id
+```
+
+### Gemini
+
+```text
+POST /api/gemini/explain
+POST /api/gemini/docs
+POST /api/gemini/readme
+```
+
+---
+
+# 22. Standard API Response Structure
+
+Successful response:
+
+```json
+{
+  "success": true,
+  "message": "Operation successful",
+  "data": {}
+}
+```
+
+Error response:
+
+```json
+{
+  "success": false,
+  "message": "Something went wrong"
+}
+```
+
+Do not expose internal stack traces in production responses.
+
+---
+
+# 23. Gemini Architecture
+
+Gemini must be isolated behind the backend.
+
+```text
+                  ┌───────────────┐
+                  │ React Client  │
+                  └───────┬───────┘
+                          │
+                          ▼
+                  ┌───────────────┐
+                  │ Express API   │
+                  └───────┬───────┘
+                          │
+                          ▼
+                  ┌───────────────┐
+                  │ Gemini        │
+                  │ Controller    │
+                  └───────┬───────┘
+                          │
+                          ▼
+                  ┌───────────────┐
+                  │ Gemini        │
+                  │ Service       │
+                  └───────┬───────┘
+                          │
+                          ▼
+                  ┌───────────────┐
+                  │ Google Gemini │
+                  │ API           │
+                  └───────────────┘
+```
+
+---
+
+# 24. Gemini Explain Flow
+
+```text
+User selects code
+        ↓
+Click "Explain Code"
+        ↓
+React
+        ↓
+POST /api/gemini/explain
+        ↓
+Backend validates input
+        ↓
+Gemini Service
+        ↓
+Gemini API
+        ↓
+AI Response
+        ↓
+Backend
+        ↓
+React
+        ↓
+Display Explanation
+```
+
+---
+
+# 25. Gemini Documentation Flow
+
+```text
+Code
+ ↓
+React
+ ↓
+/api/gemini/docs
+ ↓
+Backend
+ ↓
+Gemini Service
+ ↓
+Gemini API
+ ↓
+Documentation
+ ↓
+Frontend
+```
+
+---
+
+# 26. README Generation Flow
+
+```text
+Project Information
+        ↓
+README Generator UI
+        ↓
+POST /api/gemini/readme
+        ↓
+Gemini Service
+        ↓
+Gemini API
+        ↓
+Generated Markdown
+        ↓
+Preview
+        ↓
+Copy / Download
+```
+
+---
+
+# 27. File Upload Architecture
+
+```text
+User
+ ↓
+Select File
+ ↓
+React FormData
+ ↓
+POST /api/projects/:id/files
+ ↓
+Authentication
+ ↓
+Authorization
+ ↓
+Multer
+ ↓
+Validate File
+ ↓
+Store File
+ ↓
+Save Metadata in MongoDB
+ ↓
+Return File Information
+ ↓
+React
+```
+
+Important:
+
+MongoDB stores metadata.
+
+The actual file is stored separately.
+
+---
+
+# 28. Activity Tracking Architecture
+
+Whenever an important action occurs:
+
+```text
+User Action
+    ↓
+Controller
+    ↓
+Main Operation
+    ↓
+Create Activity
+    ↓
+MongoDB
+```
+
+Example:
+
+```text
+User uploads file
+       ↓
+File saved
+       ↓
+Activity created
+       ↓
+FILE_UPLOADED
+```
+
+Analytics later query these activities.
+
+---
+
+# 29. Analytics Architecture
+
+```text
+Activities
+    ↓
+MongoDB Query
+    ↓
+Aggregate Data
+    ↓
+Analytics Controller
+    ↓
+REST API
+    ↓
+React Analytics Page
+    ↓
+Charts / Cards / Activity List
+```
+
+Example:
+
+```text
+Activities
+   ↓
+Group by User
+   ↓
+Count Actions
+   ↓
+Contribution Summary
+```
+
+---
+
+# 30. Public Project Architecture
+
+```text
+Owner
+ ↓
+Change Visibility
+ ↓
+PUBLIC
+ ↓
+Generate / Use Public URL
+ ↓
+Visitor opens URL
+ ↓
+Public Project Controller
+ ↓
+Check Project Visibility
+ ↓
+Return only public information
+ ↓
+Read-only React Page
+```
+
+Private projects must never be exposed through the public endpoint.
+
+---
+
+# 31. Security Architecture
+
+Security boundaries:
+
+```text
+                  INTERNET
+                     │
+                     ▼
+               Express Server
+                     │
+             ┌───────┴───────┐
+             │               │
+         JWT Auth        Input Validation
+             │               │
+             └───────┬───────┘
+                     │
+              Authorization
+                     │
+             ┌───────┴───────┐
+             │               │
+          MongoDB        File System
+```
+
+Security requirements:
+
+* bcrypt password hashing
+* JWT verification
+* authorization checks
+* input validation
+* file validation
+* file size limits
+* environment variable protection
+* CORS configuration
+* safe error messages
+* no API key in frontend
+
+---
+
+# 32. Environment Architecture
+
+Backend `.env`:
+
+```env
+PORT=5000
+MONGO_URI=...
+JWT_SECRET=...
+GEMINI_API_KEY=...
+```
+
+Frontend should only contain non-sensitive configuration.
+
+Never put:
+
+```text
+GEMINI_API_KEY
+JWT_SECRET
+MONGO_URI
+```
+
+inside frontend environment variables.
+
+---
+
+# 33. Error Handling Architecture
+
+Global backend flow:
+
+```text
+Controller Error
+      ↓
+next(error)
+      ↓
+Global Error Middleware
+      ↓
+Format Error
+      ↓
+HTTP Response
+      ↓
+Frontend
+      ↓
+User-Friendly Message
+```
+
+Frontend must handle:
+
+```text
+400 Bad Request
+401 Unauthorized
+403 Forbidden
+404 Not Found
+409 Conflict
+500 Server Error
+```
+
+---
+
+# 34. Complete Request Lifecycle
+
+Example: Creating a Note.
+
+```text
+USER
+ │
+ ▼
+React Note Form
+ │
+ ▼
+notesService.js
+ │
+ ▼
+POST /api/projects/:projectId/notes
+ │
+ ▼
+Express Router
+ │
+ ▼
+JWT Middleware
+ │
+ ▼
+Authorization Check
+ │
+ ▼
+notesController
+ │
+ ▼
+Validate Data
+ │
+ ▼
+Note Model
+ │
+ ▼
+MongoDB
+ │
+ ▼
+Activity Model
+ │
+ ▼
+MongoDB
+ │
+ ▼
+JSON Response
+ │
+ ▼
+React
+ │
+ ▼
+Update UI
+```
+
+---
+
+# 35. Complete AI Request Lifecycle
+
+```text
+USER
+ │
+ ▼
+Select Code
+ │
+ ▼
+Click "Explain"
+ │
+ ▼
+React
+ │
+ ▼
+Gemini Service API Call
+ │
+ ▼
+Express
+ │
+ ▼
+JWT Authentication
+ │
+ ▼
+Gemini Controller
+ │
+ ▼
+Gemini Service
+ │
+ ▼
+Google Gemini API
+ │
+ ▼
+AI Response
+ │
+ ▼
+Backend
+ │
+ ▼
+React
+ │
+ ▼
+AI Result UI
+```
+
+---
+
+# 36. Complete Project Data Lifecycle
+
+```text
+USER
+ ↓
+React UI
+ ↓
+HTTP Request
+ ↓
+Express Router
+ ↓
+Middleware
+ ↓
+Controller
+ ↓
+Service / Model
+ ↓
+MongoDB
+ ↓
+Response
+ ↓
+React State
+ ↓
+UI Update
+```
+
+For AI:
+
+```text
+React
+ ↓
+Express
+ ↓
+Gemini Service
+ ↓
+Gemini API
+ ↓
+Express
+ ↓
+React
+```
+
+---
+
+# 37. Deployment Architecture
+
+```text
+                    USERS
+                      │
+                      ▼
+              ┌───────────────┐
+              │ React Hosting │
+              │   Frontend    │
+              └───────┬───────┘
+                      │
+                      │ HTTPS
+                      ▼
+              ┌───────────────┐
+              │ Node/Express  │
+              │    Backend    │
+              └───────┬───────┘
+                      │
+              ┌───────┼────────┐
+              │       │        │
+              ▼       ▼        ▼
+           MongoDB  Gemini   Storage
+           Atlas     API     Service
+```
+
+The source specification identifies MongoDB Atlas as the cloud database option and lists Vercel/Heroku/AWS/Google Cloud options for deployment.
+
+---
+
+# 38. Complete System Diagram
+
+```text
+                         ┌──────────────────┐
+                         │      USER        │
+                         └────────┬─────────┘
+                                  │
+                                  ▼
+                         ┌──────────────────┐
+                         │ React + Vite     │
+                         │ Frontend         │
+                         └────────┬─────────┘
+                                  │
+                              REST API
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │     Express Server      │
+                    └────────────┬────────────┘
+                                 │
+                ┌────────────────┼────────────────┐
+                │                │                │
+                ▼                ▼                ▼
+          ┌──────────┐     ┌───────────┐    ┌───────────┐
+          │   Auth   │     │Controllers│    │  Gemini   │
+          │Middleware│     │           │    │  Service  │
+          └──────────┘     └─────┬─────┘    └─────┬─────┘
+                                 │                │
+                                 ▼                ▼
+                          ┌─────────────┐   ┌─────────────┐
+                          │  Mongoose   │   │   Gemini    │
+                          │   Models    │   │     API     │
+                          └──────┬──────┘   └─────────────┘
+                                 │
+                                 ▼
+                          ┌─────────────┐
+                          │   MongoDB   │
+                          │    Atlas    │
+                          └─────────────┘
+                                 
+                                 │
+                                 ▼
+                          ┌─────────────┐
+                          │File Storage │
+                          └─────────────┘
+```
+
+---
+
+# 39. Architecture Decision Summary
+
+| Area               | Decision               |
+| ------------------ | ---------------------- |
+| Frontend           | React + Vite           |
+| Backend            | Node.js + Express      |
+| Database           | MongoDB                |
+| ODM                | Mongoose               |
+| Authentication     | JWT                    |
+| Password Security  | bcryptjs               |
+| File Upload        | Multer                 |
+| AI                 | Google Gemini API      |
+| API Style          | REST                   |
+| Frontend State     | React Context / Hooks  |
+| Architecture       | Layered Client-Server  |
+| Database Relations | MongoDB References     |
+| Public Sharing     | Read-only public route |
+| Deployment DB      | MongoDB Atlas          |
+
+---
+
+# 40. Architecture Quality Rules
+
+Before considering the architecture complete, verify:
+
+```text
+[ ] Frontend and backend are separated
+
+[ ] API routes are modular
+
+[ ] Controllers contain request handling
+
+[ ] Services contain reusable business logic
+
+[ ] Models contain database schemas
+
+[ ] Authentication is middleware-based
+
+[ ] Authorization is enforced on backend
+
+[ ] Gemini key is server-side only
+
+[ ] File upload is validated
+
+[ ] Activity tracking is centralized
+
+[ ] Public/private access is separated
+
+[ ] Errors are centrally handled
+
+[ ] Environment variables are protected
+
+[ ] Database relationships are defined
+
+[ ] Frontend services handle API communication
+
+[ ] UI components are reusable
+
+[ ] Architecture can support future features
+```
+
+---
+
+# 41. Final Architecture Principle
+
+The most important rule for CollabSphere is:
+
+> **Keep responsibilities separated, keep data protected, and keep communication predictable.**
+
+The core architecture is:
+
+```text
+REACT
+  ↓
+REST API
+  ↓
+EXPRESS
+  ↓
+MIDDLEWARE
+  ↓
+CONTROLLER
+  ↓
+SERVICE
+  ↓
+MODEL
+  ↓
+MONGODB
+```
+
+AI follows:
+
+```text
+REACT
+  ↓
+EXPRESS
+  ↓
+GEMINI SERVICE
+  ↓
+GEMINI API
+```
+
+And files follow:
+
+```text
+REACT
+  ↓
+EXPRESS
+  ↓
+MULTER
+  ↓
+FILE STORAGE
++
+MONGODB METADATA
+```
+
+This architecture provides the foundation for implementing the complete CollabSphere product in incremental, testable phases.

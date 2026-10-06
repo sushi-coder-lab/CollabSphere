@@ -1,0 +1,1309 @@
+# Product Requirements Document (PRD)
+
+## 1. Product Overview
+
+### Product Name
+
+**CollabSphere**
+
+### Tagline
+
+**Build. Collaborate. Document. Understand.**
+
+### Product Type
+
+AI-Powered Developer Collaboration & Project Management Platform
+
+### Product Vision
+
+CollabSphere is a web-based developer collaboration platform that combines project management, documentation, code/file sharing, and AI assistance into a single workspace.
+
+The product is inspired by the core ideas of tools such as GitHub and Notion, with Google Gemini integrated to help developers understand code, improve documentation, and generate README files.
+
+---
+
+# 2. Problem Statement
+
+Developers often use multiple tools for:
+
+* Project management
+* Team collaboration
+* Documentation
+* Notes
+* Code sharing
+* File sharing
+* Code explanation
+* README creation
+
+This creates fragmented workflows.
+
+CollabSphere aims to provide one centralized workspace where developers can:
+
+> Create → Collaborate → Document → Share → Understand
+
+---
+
+# 3. Goals
+
+## Primary Goals
+
+1. Provide secure user authentication.
+2. Allow users to create and manage projects.
+3. Allow project owners to collaborate with other users.
+4. Provide Markdown-based project documentation.
+5. Allow project files and code to be uploaded and previewed.
+6. Integrate Gemini AI for code and documentation assistance.
+7. Provide basic contribution analytics.
+8. Allow projects to be publicly shared.
+9. Provide a professional responsive developer-focused UI.
+10. Demonstrate complete frontend → backend → database → AI integration.
+
+The source specification specifically identifies full-stack + AI proficiency, SaaS-style development, authentication, API design, database management, file handling, and AI integration as major project outcomes.
+
+---
+
+# 4. Target Users
+
+## Primary User
+
+### Developer
+
+A developer who wants to:
+
+* manage personal projects
+* collaborate with teammates
+* document project information
+* share code/files
+* understand unfamiliar code
+* generate documentation
+* generate README files
+
+## Secondary User
+
+### Project Collaborator
+
+A registered developer invited to an existing project.
+
+They can access project resources according to their permissions.
+
+## Public User
+
+A visitor who receives a public project URL.
+
+They can view publicly shared project information in read-only mode.
+
+---
+
+# 5. User Roles
+
+## 5.1 Project Owner
+
+Can:
+
+* create projects
+* update projects
+* delete projects
+* invite members
+* remove members
+* manage visibility
+* manage project resources
+* view analytics
+* use AI features
+
+## 5.2 Project Member
+
+Can:
+
+* view assigned projects
+* create/edit permitted notes
+* upload files
+* view project resources
+* use AI features where permitted
+* contribute to project activity
+
+## 5.3 Public Visitor
+
+Can:
+
+* access public project URL
+* view public project information
+* read publicly available documentation
+
+Cannot:
+
+* edit anything
+* access private information
+* access authentication information
+* access private files
+
+---
+
+# 6. Core Product Features
+
+The platform contains seven major functional areas:
+
+1. Authentication
+2. Project Collaboration
+3. Markdown Notes
+4. File Management
+5. Gemini AI
+6. Contribution Analytics
+7. Public Project Sharing
+
+These correspond to the major functionality defined in the source project requirements.
+
+---
+
+# 7. Feature Requirements
+
+# 7.1 Authentication
+
+### Description
+
+Users must be able to create an account and securely log in.
+
+### Features
+
+* Registration
+* Login
+* Logout
+* Current user session
+* Protected routes
+* JWT authentication
+* Password hashing
+
+### Registration Fields
+
+* Name
+* Email
+* Password
+* Confirm Password
+
+### Login Fields
+
+* Email
+* Password
+
+### Backend
+
+Use:
+
+* bcryptjs
+* JWT
+* authentication middleware
+
+### API
+
+```text
+POST /api/auth/register
+POST /api/auth/login
+GET  /api/auth/me
+```
+
+### Acceptance Criteria
+
+* User can register successfully.
+* Duplicate email is rejected.
+* Password is hashed before storage.
+* User can login.
+* Valid JWT is generated.
+* Protected routes reject invalid tokens.
+* Password hash is never returned to frontend.
+
+The source requirements explicitly specify bcrypt for password hashing and JWT for session/route protection.
+
+---
+
+# 7.2 Dashboard
+
+### Purpose
+
+The dashboard is the main workspace after login.
+
+### Dashboard should show
+
+* Welcome message
+* Total projects
+* Recent projects
+* Projects user belongs to
+* Recent activity
+* Quick actions
+* Project creation button
+
+### Quick Actions
+
+```text
+Create Project
+Open Recent Project
+Create Note
+Upload File
+```
+
+---
+
+# 7.3 Project Management
+
+### Description
+
+Users can create projects and collaborate with other registered users.
+
+### Project Fields
+
+```text
+Project Name
+Description
+Owner
+Members
+Visibility
+Created At
+Updated At
+```
+
+### Features
+
+* Create project
+* View projects
+* View single project
+* Edit project
+* Delete project
+* Add members
+* Remove members
+* Change visibility
+
+### API
+
+```text
+POST   /api/projects
+GET    /api/projects
+GET    /api/projects/:id
+PUT    /api/projects/:id
+DELETE /api/projects/:id
+
+POST   /api/projects/:id/members
+DELETE /api/projects/:id/members/:userId
+```
+
+### Acceptance Criteria
+
+* Authenticated user can create project.
+* Creator automatically becomes owner.
+* Owner can add registered users.
+* Project members can access permitted project resources.
+* Unauthorized users cannot access private project data.
+
+The source requirements specify project creation, member addition, and a dashboard containing projects the user participates in.
+
+---
+
+# 7.4 Markdown Notes
+
+### Description
+
+Every project can contain Markdown-based documentation and notes.
+
+### Features
+
+* Create note
+* Read note
+* Update note
+* Delete note
+* Markdown editing
+* Markdown preview
+* Note author
+* Created/updated timestamps
+
+### Note Fields
+
+```text
+Title
+Content
+Project
+Author
+Created At
+Updated At
+```
+
+### API
+
+```text
+GET    /api/projects/:projectId/notes
+POST   /api/projects/:projectId/notes
+GET    /api/notes/:id
+PUT    /api/notes/:id
+DELETE /api/notes/:id
+```
+
+The source specification calls for a Markdown editor, database persistence, and AI actions such as explaining note content and suggesting improvements.
+
+---
+
+# 7.5 File Management
+
+### Description
+
+Users can upload project files such as code files, text files, images, and documentation.
+
+### Supported Examples
+
+```text
+.js
+.jsx
+.ts
+.tsx
+.py
+.html
+.css
+.json
+.md
+.txt
+.png
+.jpg
+.jpeg
+```
+
+### Features
+
+* Upload file
+* View file list
+* File metadata
+* Text preview
+* Image preview
+* Download file
+* Delete file
+* AI code explanation
+
+### File Metadata
+
+```text
+Original Name
+Stored Name
+File Type
+MIME Type
+Size
+Uploader
+Project
+Created At
+```
+
+### API
+
+```text
+POST   /api/projects/:projectId/files
+GET    /api/projects/:projectId/files
+GET    /api/files/:id
+DELETE /api/files/:id
+```
+
+### Security
+
+* File size limit
+* MIME validation
+* Extension validation
+* Safe filenames
+* Project authorization
+* No arbitrary execution
+
+The original requirements specify Multer or a similar mechanism and require basic previews for common file types.
+
+---
+
+# 7.6 Gemini AI
+
+### Description
+
+Gemini provides intelligent assistance for project notes, code, documentation, and README generation.
+
+### Important Architecture
+
+```text
+React Frontend
+       ↓
+Express Backend
+       ↓
+Gemini Service
+       ↓
+Google Gemini API
+       ↓
+Gemini Response
+       ↓
+Express Backend
+       ↓
+React Frontend
+```
+
+The Gemini API key must never be exposed in frontend code.
+
+---
+
+## AI Feature 1 — Explain
+
+### Endpoint
+
+```text
+POST /api/gemini/explain
+```
+
+### Input
+
+```json
+{
+  "content": "code or markdown content"
+}
+```
+
+### Output
+
+```json
+{
+  "success": true,
+  "result": "AI generated explanation"
+}
+```
+
+### Use Cases
+
+* Explain JavaScript code
+* Explain Python code
+* Explain Markdown notes
+* Explain complex functions
+* Explain project logic
+
+---
+
+## AI Feature 2 — Documentation Generator
+
+### Endpoint
+
+```text
+POST /api/gemini/docs
+```
+
+### Input
+
+Code/content.
+
+### Output
+
+Generated technical documentation.
+
+Expected sections may include:
+
+* Purpose
+* Functions
+* Parameters
+* Return values
+* Usage
+* Important implementation details
+
+---
+
+## AI Feature 3 — README Generator
+
+### Endpoint
+
+```text
+POST /api/gemini/readme
+```
+
+### Input
+
+```text
+Project Name
+Description
+Features
+Technology Stack
+Setup Information
+```
+
+### Output
+
+Markdown README.
+
+Expected sections:
+
+```text
+Project Title
+Description
+Features
+Tech Stack
+Installation
+Environment Variables
+Usage
+API Information
+Future Improvements
+```
+
+The source specifically defines these three Gemini endpoints: `/api/gemini/explain`, `/api/gemini/docs`, and `/api/gemini/readme`.
+
+---
+
+# 7.7 Contribution Analytics
+
+### Description
+
+The system tracks basic activity within projects.
+
+### Track
+
+* Notes created
+* Files uploaded
+* Activity by member
+* Total notes
+* Total files
+* Project activity
+
+### Analytics UI
+
+Display:
+
+* Summary cards
+* Activity list
+* Member contribution summary
+* Simple visual charts where useful
+
+### Example
+
+```text
+Total Members: 4
+Total Notes: 18
+Total Files: 32
+Activities: 75
+```
+
+Important:
+
+All analytics must come from real database data.
+
+Do not use fake statistics.
+
+The source requirements specify tracking notes/files by project members and displaying a basic project summary.
+
+---
+
+# 7.8 Public Project Sharing
+
+### Description
+
+Project owners can make selected project information publicly accessible.
+
+### Visibility
+
+```text
+PRIVATE
+PUBLIC
+```
+
+### Public URL
+
+```text
+/public/project/:id
+```
+
+### Public Page
+
+Show:
+
+* Project name
+* Description
+* README
+* Public notes/resources
+* Basic project information
+
+### Restrictions
+
+Public visitors cannot:
+
+* edit project
+* delete project
+* access private resources
+* access passwords
+* access private member information
+* use authenticated project APIs
+
+The source specification requires a unique public link and read-only access.
+
+---
+
+# 8. Main Application Pages
+
+## Public Pages
+
+```text
+/
+ /login
+ /register
+ /public/project/:id
+```
+
+## Protected Pages
+
+```text
+/dashboard
+/projects
+/projects/:id
+/projects/:id/notes
+/projects/:id/files
+/projects/:id/analytics
+/projects/:id/settings
+/profile
+```
+
+## Error
+
+```text
+/404
+```
+
+---
+
+# 9. Project Workspace
+
+The project workspace should be the main working environment.
+
+Suggested navigation:
+
+```text
+Project
+
+├── Overview
+├── Notes
+├── Files
+├── AI Assistant
+├── Analytics
+└── Settings
+```
+
+### Overview
+
+Show:
+
+* project description
+* members
+* recent activity
+* quick actions
+
+### Notes
+
+Show:
+
+* note list
+* search
+* create note
+* edit note
+* Markdown preview
+* AI actions
+
+### Files
+
+Show:
+
+* file list
+* upload
+* preview
+* download
+* delete
+* explain code
+
+### AI Assistant
+
+Show:
+
+* Explain
+* Documentation
+* README Generator
+
+### Analytics
+
+Show contribution information.
+
+### Settings
+
+Show:
+
+* project details
+* visibility
+* member management
+* delete project
+
+---
+
+# 10. UI/UX Requirements
+
+The product should feel like a modern developer SaaS platform.
+
+### Design Direction
+
+* Professional
+* Minimal
+* Premium
+* Developer-focused
+* Responsive
+* Clear hierarchy
+* Consistent spacing
+* Strong typography
+* Accessible controls
+
+Avoid:
+
+* generic dashboard appearance
+* excessive gradients
+* unnecessary animations
+* cluttered layouts
+* inconsistent components
+
+### Required UI States
+
+Every major feature should support:
+
+```text
+Loading
+Success
+Empty
+Error
+Unauthorized
+Not Found
+```
+
+---
+
+# 11. Database Requirements
+
+## User
+
+```text
+_id
+name
+email
+password
+avatar
+createdAt
+```
+
+## Project
+
+```text
+_id
+name
+description
+owner
+members
+visibility
+createdAt
+updatedAt
+```
+
+## Note
+
+```text
+_id
+project
+author
+title
+content
+createdAt
+updatedAt
+```
+
+## File
+
+```text
+_id
+project
+uploadedBy
+originalName
+fileName
+filePath
+mimeType
+size
+createdAt
+```
+
+## Activity
+
+```text
+_id
+project
+user
+action
+metadata
+createdAt
+```
+
+---
+
+# 12. Backend Architecture
+
+```text
+server/
+
+├── config/
+│   └── db.js
+│
+├── controllers/
+│   ├── authController.js
+│   ├── projectController.js
+│   ├── notesController.js
+│   ├── fileController.js
+│   └── geminiController.js
+│
+├── middleware/
+│   ├── authMiddleware.js
+│   ├── errorMiddleware.js
+│   └── uploadMiddleware.js
+│
+├── models/
+│   ├── User.js
+│   ├── Project.js
+│   ├── Note.js
+│   ├── File.js
+│   └── Activity.js
+│
+├── routes/
+│   ├── authRoutes.js
+│   ├── projectRoutes.js
+│   ├── notesRoutes.js
+│   ├── fileRoutes.js
+│   └── geminiRoutes.js
+│
+├── services/
+│   └── geminiService.js
+│
+├── utils/
+│
+└── server.js
+```
+
+---
+
+# 13. Frontend Architecture
+
+```text
+client/src/
+
+├── components/
+│   ├── Navbar
+│   ├── Sidebar
+│   ├── Button
+│   ├── Modal
+│   ├── Input
+│   ├── Loader
+│   ├── ErrorMessage
+│   └── EmptyState
+│
+├── pages/
+│   ├── Landing
+│   ├── Login
+│   ├── Register
+│   ├── Dashboard
+│   ├── Project
+│   ├── Notes
+│   ├── Files
+│   ├── Analytics
+│   ├── Settings
+│   └── PublicProject
+│
+├── services/
+│   ├── authService
+│   ├── projectService
+│   ├── notesService
+│   ├── fileService
+│   └── geminiService
+│
+├── context/
+│   └── AuthContext
+│
+├── hooks/
+│
+├── utils/
+│
+├── App.jsx
+└── main.jsx
+```
+
+---
+
+# 14. Environment Variables
+
+Backend `.env`:
+
+```env
+PORT=5000
+
+MONGO_URI=your_mongodb_connection
+
+JWT_SECRET=your_jwt_secret
+
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Never commit `.env`.
+
+`.gitignore` must include:
+
+```text
+.env
+node_modules/
+uploads/
+dist/
+```
+
+---
+
+# 15. Non-Functional Requirements
+
+## Performance
+
+* Avoid unnecessary API calls.
+* Use efficient database queries.
+* Handle loading states.
+* Avoid blocking the UI.
+
+## Security
+
+* Hash passwords.
+* Validate JWT.
+* Protect private APIs.
+* Validate ownership/membership.
+* Validate uploads.
+* Protect environment variables.
+* Avoid exposing sensitive errors.
+
+## Reliability
+
+* Centralized error handling.
+* Graceful API failures.
+* Gemini failure handling.
+* Database error handling.
+
+## Maintainability
+
+* Modular code.
+* Reusable components.
+* Clear naming.
+* Separation of concerns.
+
+---
+
+# 16. Development Phases
+
+## Phase 0
+
+Architecture and project setup.
+
+## Phase 1
+
+Backend foundation.
+
+## Phase 2
+
+Authentication.
+
+## Phase 3
+
+React frontend foundation.
+
+## Phase 4
+
+Frontend authentication.
+
+## Phase 5
+
+Project management.
+
+## Phase 6
+
+Markdown notes.
+
+## Phase 7
+
+File management.
+
+## Phase 8
+
+Gemini AI.
+
+## Phase 9
+
+Contribution analytics.
+
+## Phase 10
+
+Public sharing.
+
+## Phase 11
+
+Security.
+
+## Phase 12
+
+Error handling.
+
+## Phase 13
+
+Responsive UI.
+
+## Phase 14
+
+Testing.
+
+## Phase 15
+
+Final documentation and deployment preparation.
+
+---
+
+# 17. Development Loop
+
+Every feature must follow:
+
+```text
+PLAN
+ ↓
+IMPLEMENT
+ ↓
+RUN
+ ↓
+TEST
+ ↓
+DEBUG
+ ↓
+FIX
+ ↓
+TEST AGAIN
+ ↓
+VERIFY
+ ↓
+NEXT FEATURE
+```
+
+A phase is not complete until its acceptance criteria pass.
+
+---
+
+# 18. Acceptance Criteria
+
+The product is considered functionally complete when:
+
+### Authentication
+
+* Registration works.
+* Login works.
+* Logout works.
+* JWT protection works.
+* Passwords are hashed.
+
+### Projects
+
+* Project creation works.
+* Project editing works.
+* Project deletion works.
+* Members can be added.
+* Authorization works.
+
+### Notes
+
+* CRUD works.
+* Markdown is stored.
+* Markdown can be previewed.
+* Notes belong to projects.
+
+### Files
+
+* Upload works.
+* File metadata is stored.
+* Supported files can be previewed.
+* Files can be deleted.
+* Unauthorized users cannot access private files.
+
+### AI
+
+* Explain endpoint works.
+* Documentation endpoint works.
+* README endpoint works.
+* Gemini errors are handled.
+* API key is protected.
+
+### Analytics
+
+* Activities are recorded.
+* Real data is displayed.
+
+### Public Sharing
+
+* Public project URL works.
+* Public project is read-only.
+* Private information is protected.
+
+### UI
+
+* Responsive.
+* Consistent.
+* Loading states exist.
+* Error states exist.
+* Empty states exist.
+
+---
+
+# 19. Deployment Requirements
+
+### Database
+
+MongoDB Atlas.
+
+### Backend
+
+Deploy Node.js/Express server.
+
+### Frontend
+
+Deploy React application.
+
+### Environment Variables
+
+Configure production environment variables securely.
+
+Required:
+
+```text
+MONGO_URI
+JWT_SECRET
+GEMINI_API_KEY
+```
+
+---
+
+# 20. Video Demonstration Requirements
+
+The completed project should support at least seven demonstration videos.
+
+## Video 1
+
+User Registration & Login
+
+## Video 2
+
+Project Creation & Member Addition
+
+## Video 3
+
+Markdown Notes CRUD
+
+## Video 4
+
+Gemini Integration with Notes
+
+## Video 5
+
+File Upload, Preview & Code Explanation
+
+## Video 6
+
+Contribution Analytics
+
+## Video 7
+
+Public Project Page & README Generation
+
+Each video should demonstrate:
+
+* What was built
+* How it works
+* Gemini integration where applicable
+* Working UI
+* Actual feature execution
+
+The source specification sets a minimum of seven videos and recommends roughly 2–5 minutes per video.
+
+---
+
+# 21. Success Definition
+
+CollabSphere succeeds when a developer can:
+
+```text
+Register
+   ↓
+Login
+   ↓
+Create Project
+   ↓
+Invite Members
+   ↓
+Create Documentation
+   ↓
+Upload Code
+   ↓
+Ask Gemini to Explain Code
+   ↓
+Generate Documentation
+   ↓
+Generate README
+   ↓
+View Contributions
+   ↓
+Publish Project
+   ↓
+Share Project URL
+```
+
+The complete system should demonstrate:
+
+```text
+Frontend
+   ↓
+REST API
+   ↓
+Authentication Middleware
+   ↓
+Controllers
+   ↓
+MongoDB
+   ↓
+Gemini Service
+   ↓
+Gemini API
+   ↓
+Frontend
+```
+
+---
+
+# 22. Future Improvements
+
+Potential future features:
+
+* Real-time collaboration
+* WebSocket-based updates
+* Comments
+* Notifications
+* GitHub integration
+* Git repository synchronization
+* Advanced analytics
+* AI-powered code review
+* AI-powered bug detection
+* Team roles and permissions
+* Activity timeline
+* Search across projects
+* Version history
+* Cloud file storage
+
+These are future enhancements and are not required for the initial MVP.
+
+---
+
+# 23. MVP Boundary
+
+The MVP must prioritize:
+
+1. Authentication
+2. Project management
+3. Member collaboration
+4. Markdown notes
+5. File upload/preview
+6. Gemini explain
+7. Gemini documentation
+8. Gemini README generation
+9. Contribution analytics
+10. Public project sharing
+
+Do not expand into advanced features until these core features work reliably.

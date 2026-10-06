@@ -73,7 +73,8 @@ export const login = async (req, res, next) => {
       });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    const cleanedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: cleanedEmail }).select('+password');
     if (!user) {
       return res.status(401).json({
         success: false,
