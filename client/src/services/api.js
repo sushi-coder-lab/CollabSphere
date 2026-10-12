@@ -1,4 +1,10 @@
-const API_BASE = '/api';
+const API_BASE = (() => {
+  const configured = typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL
+    ? String(import.meta.env.VITE_API_URL).replace(/\/$/, '')
+    : '';
+
+  return configured || '/api';
+})();
 
 export const getAuthToken = () => {
   return localStorage.getItem('collabsphere_token');
@@ -51,14 +57,13 @@ export async function request(endpoint, options = {}) {
     return data;
   } catch (error) {
     if (error instanceof TypeError && error.message === 'Failed to fetch') {
-      const networkError = new Error('Backend server is not reachable. Please start the API server and check http://localhost:5000/api/health.');
+      const networkError = new Error('Backend server is not reachable. Please start the API server and check your configured API URL.');
       networkError.status = 503;
       networkError.data = { message: networkError.message };
       throw networkError;
     }
 
     if (error.status === 401) {
-      // Optional: signal unauthorized
       console.warn('[API] 401 Unauthorized response from', endpoint);
     }
     throw error;

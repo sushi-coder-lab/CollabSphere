@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import Activity from '../models/Activity.js';
 
 const getClient = () => {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY;
   if (!apiKey || apiKey.trim() === '') {
     throw new Error('Gemini API key is not configured in environment variables');
   }
